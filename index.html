@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIO 361 Lecture 22 Quiz</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f7fb;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    header { margin-bottom: 20px; }
+    h1 { margin-bottom: 8px; }
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.08);
+      margin-bottom: 18px;
+    }
+    .row, .nav-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .status {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: bold;
+    }
+    .options {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #111827;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .option-btn:hover { border-color: #64748b; }
+    .option-btn.correct-choice {
+      border-color: #166534;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: bold;
+    }
+    .option-btn.wrong-choice {
+      border-color: #b91c1c;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: bold;
+    }
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 1;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+    }
+    button.secondary { background: #64748b; }
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .hidden { display: none; }
+    .review-item {
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.08);
+      margin-bottom: 14px;
+    }
+    .correct {
+      color: #166534;
+      font-weight: bold;
+    }
+    .incorrect {
+      color: #b91c1c;
+      font-weight: bold;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+    .feedback.correct {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .feedback.incorrect {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    footer {
+      margin-top: 18px;
+      color: #475569;
+      font-size: 14px;
+    }
+    label { font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>BIO 361 Lecture 22 Quiz</h1>
+      <p>Pentose Phosphate Pathway — instant feedback version.</p>
+    </header>
+
+    <section class="controls card">
+      <div class="row">
+        <label><input type="checkbox" id="shuffleQuestions" checked> Shuffle questions</label>
+        <label><input type="checkbox" id="shuffleChoices"> Shuffle answer choices</label>
+      </div>
+      <div class="row">
+        <button id="startBtn" type="button">Start Quiz</button>
+        <button id="restartBtn" type="button" class="secondary">Reset</button>
+      </div>
+    </section>
+
+    <section id="quizArea" class="hidden">
+      <div class="status card">
+        <div id="progressText">Question 1 / 24</div>
+        <div id="scoreText">Score: 0</div>
+      </div>
+
+      <div class="card">
+        <h2 id="questionText"></h2>
+        <div id="optionsContainer" class="options"></div>
+        <div id="feedbackBox" class="hidden"></div>
+        <div class="nav-row">
+          <button id="prevBtn" type="button" class="secondary">Previous</button>
+          <button id="nextBtn" type="button">Next</button>
+          <button id="submitBtn" type="button" class="hidden">Submit Quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultArea" class="hidden">
+      <div class="card">
+        <h2>Results</h2>
+        <p id="finalScore"></p>
+        <p id="finalPercent"></p>
+        <button id="reviewBtn" type="button">Review Wrong Answers</button>
+      </div>
+      <div id="reviewArea" class="hidden"></div>
+    </section>
+
+    <footer>
+      <p>Lecture 22: Pentose Phosphate Pathway</p>
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "The pentose phosphate pathway mainly provides:",
+        options: ["ATP and lactate", "Monosaccharides and reducing agents for biosynthesis", "Acetyl-CoA and FADH2", "Only glucose for glycolysis"],
+        answer: 1
+      },
+      {
+        q: "The pentose phosphate pathway has which two major phases?",
+        options: ["Preparatory and payoff", "Oxidative and non-oxidative", "Cytosolic and mitochondrial", "Aerobic and anaerobic"],
+        answer: 1
+      },
+      {
+        q: "The pentose phosphate pathway begins with:",
+        options: ["Glucose", "Fructose-6-phosphate", "Glucose-6-phosphate", "Ribose-5-phosphate"],
+        answer: 2
+      },
+      {
+        q: "A major product of the oxidative phase is:",
+        options: ["FADH2", "NADPH", "ATP", "Pyruvate"],
+        answer: 1
+      },
+      {
+        q: "The overall oxidative phase produces carbon dioxide and:",
+        options: ["2 NADPH", "2 ATP", "2 FADH2", "1 GTP"],
+        answer: 0
+      },
+      {
+        q: "Cells requiring pentose phosphates for nucleotide synthesis mainly use the:",
+        options: ["Oxidative phase", "Non-oxidative phase only", "TCA cycle", "Fermentation pathway"],
+        answer: 0
+      },
+      {
+        q: "Cells requiring more NADPH recycle pentose phosphates back into:",
+        options: ["Pyruvate", "Lactate", "Glucose-6-phosphate", "Acetyl-CoA"],
+        answer: 2
+      },
+      {
+        q: "The non-oxidative phase is especially used to generate more:",
+        options: ["ATP", "NADPH", "CO2", "O2"],
+        answer: 1
+      },
+      {
+        q: "Which enzyme converts ribulose-5-phosphate to xylulose-5-phosphate?",
+        options: ["Phosphopentose isomerase", "Ribulose-5-phosphate epimerase", "Transketolase", "Transaldolase"],
+        answer: 1
+      },
+      {
+        q: "Ribulose-5-phosphate to xylulose-5-phosphate is what type of reaction?",
+        options: ["Oxidation", "Epimerization", "Decarboxylation", "Phosphorylation"],
+        answer: 1
+      },
+      {
+        q: "Transketolase requires which cofactor?",
+        options: ["Biotin", "TPP", "PLP", "FAD"],
+        answer: 1
+      },
+      {
+        q: "The first non-oxidative transketolase reaction transfers carbons from xylulose-5-phosphate to:",
+        options: ["Ribose-5-phosphate", "Fructose-6-phosphate", "Glucose-6-phosphate", "6-phosphogluconate"],
+        answer: 0
+      },
+      {
+        q: "The first transketolase reaction produces glyceraldehyde-3-phosphate and:",
+        options: ["Erythrose-4-phosphate", "Sedoheptulose-7-phosphate", "Fructose-1,6-bisphosphate", "Ribulose-5-phosphate"],
+        answer: 1
+      },
+      {
+        q: "Transaldolase stabilizes a carbanion by forming a:",
+        options: ["Disulfide bond", "Schiff base", "Peptide bond", "Phosphoanhydride bond"],
+        answer: 1
+      },
+      {
+        q: "The transaldolase reaction uses sedoheptulose-7-phosphate and glyceraldehyde-3-phosphate to make fructose-6-phosphate and:",
+        options: ["Ribose-5-phosphate", "Xylulose-5-phosphate", "Erythrose-4-phosphate", "6-phosphogluconate"],
+        answer: 2
+      },
+      {
+        q: "Transketolase performs more than one reaction in the non-oxidative phase. The second time it produces fructose-6-phosphate and:",
+        options: ["Glyceraldehyde-3-phosphate", "Ribulose-5-phosphate", "Sedoheptulose-7-phosphate", "Glucose-6-phosphate"],
+        answer: 0
+      },
+      {
+        q: "Gluconeogenic reactions complete the cycle by helping convert intermediates back toward:",
+        options: ["Glucose-6-phosphate", "Citrate", "Acetyl-CoA", "Oxaloacetate"],
+        answer: 0
+      },
+      {
+        q: "Glucose-6-phosphate is partitioned between glycolysis and the pentose phosphate pathway depending largely on the need for:",
+        options: ["NADPH", "Oxygen", "FADH2", "Ketone bodies"],
+        answer: 0
+      },
+      {
+        q: "Depletion of NADPH will:",
+        options: ["Shut down the pentose phosphate pathway", "Activate the pentose phosphate pathway", "Activate only glycolysis", "Direct glucose only to glycogen"],
+        answer: 1
+      },
+      {
+        q: "Divicine causes problems in erythrocytes because it reacts with oxygen to create:",
+        options: ["ATP", "Superoxide radicals", "Glucose", "Bicarbonate"],
+        answer: 1
+      },
+      {
+        q: "Lack of glucose-6-phosphate dehydrogenase leads to:",
+        options: ["Scurvy", "Favism", "Rickets", "Phenylketonuria"],
+        answer: 1
+      },
+      {
+        q: "Glucose-6-phosphate dehydrogenase deficiency prevents which step?",
+        options: ["The first reaction of the oxidative pentose phosphate pathway", "The last reaction of glycolysis", "The first step of gluconeogenesis", "The pyruvate dehydrogenase reaction"],
+        answer: 0
+      },
+      {
+        q: "Favism can lead to lysed erythrocytes, release of hemoglobin, jaundice, and:",
+        options: ["Kidney failure", "Pulmonary edema", "Lactic acidosis", "Hyperglycemia"],
+        answer: 0
+      },
+      {
+        q: "The pentose phosphate pathway is especially active in tissues using fatty acids as an energy source because those tissues need:",
+        options: ["NADPH for biosynthesis", "Extra ATP from substrate-level phosphorylation", "More oxygen delivery", "Less glucose uptake"],
+        answer: 0
+      }
+    ];
+
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let selectedAnswers = [];
+    let answeredQuestions = [];
+    let score = 0;
+
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const reviewBtn = document.getElementById("reviewBtn");
+
+    const quizArea = document.getElementById("quizArea");
+    const resultArea = document.getElementById("resultArea");
+    const reviewArea = document.getElementById("reviewArea");
+
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const progressText = document.getElementById("progressText");
+    const scoreText = document.getElementById("scoreText");
+    const finalScore = document.getElementById("finalScore");
+    const finalPercent = document.getElementById("finalPercent");
+    const feedbackBox = document.getElementById("feedbackBox");
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    function buildQuiz() {
+      const shuffleQuestions = document.getElementById("shuffleQuestions").checked;
+      const shuffleChoices = document.getElementById("shuffleChoices").checked;
+
+      quizQuestions = questions.map(q => ({
+        prompt: q.q,
+        answerText: q.options[q.answer],
+        options: [...q.options]
+      }));
+
+      if (shuffleChoices) {
+        quizQuestions = quizQuestions.map(q => ({
+          prompt: q.prompt,
+          answerText: q.answerText,
+          options: shuffleArray(q.options)
+        }));
+      }
+
+      if (shuffleQuestions) {
+        quizQuestions = shuffleArray(quizQuestions);
+      }
+
+      selectedAnswers = new Array(quizQuestions.length).fill(null);
+      answeredQuestions = new Array(quizQuestions.length).fill(false);
+      currentIndex = 0;
+      score = 0;
+    }
+
+    function updateTopBar() {
+      progressText.textContent = "Question " + (currentIndex + 1) + " / " + quizQuestions.length;
+      scoreText.textContent = "Score: " + score;
+    }
+
+    function renderQuestion() {
+      const q = quizQuestions[currentIndex];
+      if (!q) return;
+
+      updateTopBar();
+      questionText.textContent = q.prompt;
+      optionsContainer.innerHTML = "";
+      feedbackBox.className = "hidden";
+      feedbackBox.textContent = "";
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.type = "button";
+        btn.textContent = String.fromCharCode(65 + index) + ". " + option;
+
+        const alreadyAnswered = answeredQuestions[currentIndex];
+        const selectedIndex = selectedAnswers[currentIndex];
+        const correctIndex = q.options.indexOf(q.answerText);
+
+        if (alreadyAnswered) {
+          btn.disabled = true;
+          if (index === correctIndex) btn.classList.add("correct-choice");
+          if (selectedIndex === index && selectedIndex !== correctIndex) btn.classList.add("wrong-choice");
+        }
+
+        btn.onclick = function () {
+          if (answeredQuestions[currentIndex]) return;
+
+          selectedAnswers[currentIndex] = index;
+          answeredQuestions[currentIndex] = true;
+
+          if (q.options[index] === q.answerText) {
+            score++;
+          }
+
+          showFeedback();
+          renderQuestion();
+        };
+
+        optionsContainer.appendChild(btn);
+      });
+
+      if (answeredQuestions[currentIndex]) {
+        showFeedback();
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = !answeredQuestions[currentIndex] || currentIndex === quizQuestions.length - 1;
+
+      if (currentIndex === quizQuestions.length - 1) {
+        nextBtn.classList.add("hidden");
+        submitBtn.classList.remove("hidden");
+        submitBtn.disabled = !answeredQuestions[currentIndex];
+      } else {
+        nextBtn.classList.remove("hidden");
+        submitBtn.classList.add("hidden");
+      }
+    }
+
+    function showFeedback() {
+      const q = quizQuestions[currentIndex];
+      const selectedIndex = selectedAnswers[currentIndex];
+      const selectedText = q.options[selectedIndex];
+      const correctText = q.answerText;
+
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.classList.add("feedback");
+
+      if (selectedText === correctText) {
+        feedbackBox.classList.remove("incorrect");
+        feedbackBox.classList.add("correct");
+        feedbackBox.textContent = "Correct";
+      } else {
+        feedbackBox.classList.remove("correct");
+        feedbackBox.classList.add("incorrect");
+        feedbackBox.textContent = "Wrong. Correct answer: " + correctText;
+      }
+
+      updateTopBar();
+    }
+
+    function startQuiz() {
+      buildQuiz();
+      quizArea.classList.remove("hidden");
+      resultArea.classList.add("hidden");
+      reviewArea.classList.add("hidden");
+      reviewArea.innerHTML = "";
+      renderQuestion();
+    }
+
+    function submitQuiz() {
+      const total = quizQuestions.length;
+      const percent = ((score / total) * 100).toFixed(1);
+
+      finalScore.textContent = "Score: " + score + " / " + total;
+      finalPercent.textContent = "Percent: " + percent + "%";
+      resultArea.classList.remove("hidden");
+      reviewArea.classList.add("hidden");
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    function reviewWrongAnswers() {
+      reviewArea.innerHTML = "";
+      let wrongCount = 0;
+
+      for (let i = 0; i < quizQuestions.length; i++) {
+        const q = quizQuestions[i];
+        const selectedIndex = selectedAnswers[i];
+        const selectedText = selectedIndex === null ? "No answer selected" : q.options[selectedIndex];
+        const isCorrect = selectedIndex !== null && q.options[selectedIndex] === q.answerText;
+
+        if (!isCorrect) {
+          wrongCount++;
+          const div = document.createElement("div");
+          div.className = "review-item";
+          div.innerHTML =
+            "<h3>Question " + (i + 1) + "</h3>" +
+            "<p><strong>" + q.prompt + "</strong></p>" +
+            "<p class='incorrect'>Your answer: " + selectedText + "</p>" +
+            "<p class='correct'>Correct answer: " + q.answerText + "</p>";
+          reviewArea.appendChild(div);
+        }
+      }
+
+      if (wrongCount === 0) {
+        reviewArea.innerHTML = "<div class='review-item'><p class='correct'>Perfect score. No wrong answers to review.</p></div>";
+      }
+
+      reviewArea.classList.remove("hidden");
+    }
+
+    startBtn.onclick = startQuiz;
+    restartBtn.onclick = startQuiz;
+
+    prevBtn.onclick = function () {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    };
+
+    nextBtn.onclick = function () {
+      if (currentIndex < quizQuestions.length - 1 && answeredQuestions[currentIndex]) {
+        currentIndex++;
+        renderQuestion();
+      }
+    };
+
+    submitBtn.onclick = submitQuiz;
+    reviewBtn.onclick = reviewWrongAnswers;
+  </script>
+</body>
+</html>
